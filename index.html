@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ClickLounge Studio — Share Your Experience</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --teal:#51897d;--teal-dk:#3d6b61;--gold:#d79068;--gold-lt:#e8b08a;
+  --slate:#2f4f4f;--cream:#f9f6f0;--white:#fff;
+  --text:#1e3333;--muted:#7a9494;--border:rgba(81,137,125,0.2);
+  --danger:#c0544a;--success:#3d8c6e;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+
+/* ── HERO ── */
+.hero{background:var(--slate);padding:32px 24px 28px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(81,137,125,0.3),transparent 60%),radial-gradient(ellipse at 70% 50%,rgba(215,144,104,0.2),transparent 60%);}
+.hero-inner{position:relative;z-index:1;}
+.hero h1{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gold);letter-spacing:0.5px;line-height:1.2;}
+.hero p{font-size:13px;color:rgba(232,239,238,0.7);margin-top:8px;line-height:1.7;font-weight:300;}
+.hero .sub{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--teal);font-weight:600;margin-bottom:10px;}
+
+/* ── CONTAINER ── */
+.container{max-width:480px;margin:0 auto;padding:24px 20px;}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 2px 16px rgba(47,79,79,0.06);}
+
+/* ── FORM ── */
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;margin-bottom:7px;}
+.field input,.field textarea,.field select{
+  width:100%;background:var(--cream);border:1.5px solid var(--border);color:var(--text);
+  border-radius:10px;padding:12px 14px;font-size:13px;font-family:'DM Sans',sans-serif;
+  transition:border-color 0.15s,background 0.15s;
+}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--teal);background:var(--white);}
+.field textarea{resize:vertical;min-height:90px;line-height:1.6;}
+
+/* ── STAR RATING ── */
+.stars{display:flex;gap:8px;flex-direction:row-reverse;justify-content:flex-end;}
+.stars input{display:none;}
+.stars label{font-size:32px;cursor:pointer;color:#ddd;transition:color 0.1s;line-height:1;}
+.stars input:checked ~ label,.stars label:hover,.stars label:hover ~ label{color:#f5c518;}
+
+/* ── SUBMIT BTN ── */
+.btn-submit{
+  width:100%;padding:16px;background:var(--gold);color:var(--white);
+  border:none;border-radius:12px;font-size:15px;font-weight:700;
+  font-family:'Playfair Display',serif;letter-spacing:0.5px;cursor:pointer;
+  transition:all 0.2s;box-shadow:0 4px 16px rgba(215,144,104,0.3);
+}
+.btn-submit:hover{background:var(--gold-lt);transform:translateY(-1px);}
+.btn-submit:disabled{background:#ccc;transform:none;box-shadow:none;cursor:default;}
+
+/* ── WHEEL SCREEN ── */
+#screen-wheel,#screen-gift{display:none;}
+#screen-wheel.active,#screen-gift.active{display:block;}
+#screen-form.active{display:block;}
+#screen-form{display:block;}
+
+.wheel-wrap{position:relative;width:300px;height:300px;margin:0 auto 24px;}
+#wheel-canvas{border-radius:50%;box-shadow:0 8px 32px rgba(47,79,79,0.25);display:block;}
+.wheel-pointer{
+  position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  width:0;height:0;
+  border-left:16px solid transparent;
+  border-right:16px solid transparent;
+  border-top:32px solid var(--gold);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  z-index:10;
+}
+.spin-btn{
+  display:block;width:180px;margin:0 auto;padding:14px;
+  background:var(--slate);color:var(--gold);
+  border:none;border-radius:12px;font-size:15px;font-weight:700;
+  font-family:'Playfair Display',serif;letter-spacing:0.5px;cursor:pointer;
+  transition:all 0.2s;
+}
+.spin-btn:hover{background:var(--teal);}
+.spin-btn:disabled{background:#ccc;color:#888;cursor:default;}
+
+/* ── GIFT CARD ── */
+.gift-badge{
+  text-align:center;padding:32px 24px;
+  background:linear-gradient(135deg,var(--slate) 0%,var(--teal-dk) 100%);
+  border-radius:20px;margin-bottom:20px;position:relative;overflow:hidden;
+}
+.gift-badge::before{
+  content:'🎉';font-size:80px;position:absolute;top:-10px;right:-10px;opacity:0.15;
+}
+.gift-badge .prize-label{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:rgba(232,239,238,0.6);font-weight:600;margin-bottom:12px;}
+.gift-badge .prize-name{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gold);line-height:1.2;margin-bottom:8px;}
+.gift-badge .prize-desc{font-size:12px;color:rgba(232,239,238,0.75);line-height:1.6;margin-bottom:20px;}
+.gift-badge .gift-code{
+  display:inline-block;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);
+  border-radius:8px;padding:10px 20px;font-size:18px;font-weight:700;
+  color:var(--white);letter-spacing:3px;font-family:monospace;
+}
+.gift-badge .code-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:rgba(232,239,238,0.5);margin-bottom:6px;}
+
+.gift-note{background:rgba(81,137,125,0.08);border:1px solid rgba(81,137,125,0.2);border-radius:12px;padding:14px 16px;font-size:12px;line-height:1.7;color:var(--muted);text-align:center;margin-bottom:16px;}
+
+.confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;}
+
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.fade-up{animation:fadeUp 0.5s ease forwards;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="sub">ClickLounge Studio</div>
+    <h1>How was your experience?</h1>
+    <p>Your feedback helps us serve you better — and as our thanks, spin the wheel for a surprise gift!</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- STEP 1: Feedback Form -->
+  <div id="screen-form" class="active">
+    <div class="card">
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" id="fb-name" placeholder="Facebook display name">
+      </div>
+      <div class="field">
+        <label>Your Email</label>
+        <input type="email" id="fb-email" placeholder="email@example.com">
+      </div>
+      <div class="field">
+        <label>Overall Experience ★</label>
+        <div class="stars">
+          <input type="radio" name="rating" id="s5" value="5"><label for="s5">★</label>
+          <input type="radio" name="rating" id="s4" value="4"><label for="s4">★</label>
+          <input type="radio" name="rating" id="s3" value="3"><label for="s3">★</label>
+          <input type="radio" name="rating" id="s2" value="2"><label for="s2">★</label>
+          <input type="radio" name="rating" id="s1" value="1"><label for="s1">★</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>What did you love? Any suggestions?</label>
+        <textarea id="fb-message" placeholder="Tell us about your session…"></textarea>
+      </div>
+      <div id="fb-err" style="font-size:12px;color:var(--danger);margin-bottom:12px;display:none;"></div>
+      <button class="btn-submit" onclick="submitFeedback()">Submit & Spin the Wheel 🎡</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Spin the Wheel -->
+  <div id="screen-wheel">
+    <div class="card" style="text-align:center;">
+      <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--slate);margin-bottom:6px;">Thank you! 🎉</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.6;">Your feedback has been sent. Now spin the wheel to reveal your surprise gift!</p>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheel-canvas" width="300" height="300"></canvas>
+      </div>
+      <button class="spin-btn" id="spin-btn" onclick="spinWheel()">SPIN!</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Gift Reveal -->
+  <div id="screen-gift">
+    <div id="gift-reveal" class="fade-up">
+      <div class="gift-badge" id="gift-badge">
+        <div class="prize-label">🎁 Your Gift</div>
+        <div class="prize-name" id="gift-name"></div>
+        <div class="prize-desc" id="gift-desc"></div>
+        <div class="code-label">Redemption Code</div>
+        <div class="gift-code" id="gift-code"></div>
+      </div>
+      <div class="gift-note" id="gift-note"></div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);line-height:1.8;">
+        Show this screen to our staff on your next visit.<br>
+        A confirmation has been sent to your email.
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<canvas class="confetti" id="confetti-canvas"></canvas>
+
+<script>
+// ── CONFIG ──
+var HARDCODED_URL = ''; // paste Apps Script URL here
+var GAS_URL = HARDCODED_URL || localStorage.getItem('cl_booking_url') || '';
+
+// Pre-fill name/email from URL params (sent by invoice email link)
+(function(){
+  var p = new URLSearchParams(window.location.search);
+  var u = p.get('gasurl');
+  if(u){ localStorage.setItem('cl_booking_url', u); GAS_URL = u; }
+  if(p.get('name')) document.getElementById('fb-name').value = p.get('name');
+  if(p.get('email')) document.getElementById('fb-email').value = p.get('email');
+})();
+
+// ── PRIZES ──
+var PRIZES = [
+  { name:'Clickcard',        desc:'A physical ClickLounge loyalty card — collect stamps on every visit!', color:'#2f4f4f', textColor:'#d79068', weight:50, short:'Clickcard' },
+  { name:'₱100 Voucher',     desc:'₱100 off your next session. Valid for 3 months.',                     color:'#51897d', textColor:'#ffffff', weight:30, short:'₱100 Off'  },
+  { name:'Free Minis Print', desc:'A complimentary set of mini prints from your session.',               color:'#d79068', textColor:'#ffffff', weight:15, short:'Free Print'},
+  { name:'₱200 Voucher',     desc:'₱200 off your next session. Valid for 3 months.',                    color:'#3d6b61', textColor:'#f5d78e', weight:5,  short:'₱200 Off'  }
+];
+
+// Build weighted prize array
+var WHEEL_SEGMENTS = [];
+PRIZES.forEach(function(p){ for(var i=0;i<p.weight;i++) WHEEL_SEGMENTS.push(p); });
+
+// ── DRAW WHEEL ──
+var canvas = document.getElementById('wheel-canvas');
+var ctx    = canvas.getContext('2d');
+var NUM    = PRIZES.length;
+var ARC    = (2*Math.PI) / NUM;
+var currentAngle = 0;
+
+function drawWheel(angle){
+  ctx.clearRect(0,0,300,300);
+  PRIZES.forEach(function(prize, i){
+    var start = angle + i * ARC;
+    var end   = start + ARC;
+    var mid   = start + ARC/2;
+    ctx.beginPath();
+    ctx.moveTo(150,150);
+    ctx.arc(150,150,148,start,end);
+    ctx.closePath();
+    ctx.fillStyle = prize.color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Label
+    ctx.save();
+    ctx.translate(150,150);
+    ctx.rotate(mid);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = prize.textColor;
+    ctx.font = 'bold 13px "DM Sans",sans-serif';
+    ctx.fillText(prize.short, 132, 5);
+    ctx.restore();
+  });
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(150,150,22,0,2*Math.PI);
+  ctx.fillStyle = '#f9f6f0';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = '#2f4f4f';
+  ctx.font = 'bold 10px "DM Sans",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SPIN', 150, 154);
+}
+drawWheel(0);
+
+// ── GASJS CALL ──
+function gasCall(action, payload){
+  return new Promise(function(resolve, reject){
+    if(!GAS_URL){ reject(new Error('Not configured')); return; }
+    var cb = '_gcb_'+Math.random().toString(36).slice(2);
+    var b64 = btoa(unescape(encodeURIComponent(JSON.stringify({action:action,payload:payload||{}}))));
+    var url = GAS_URL+'?d='+encodeURIComponent(b64)+'&callback='+cb;
+    var done = false;
+    var timer = setTimeout(function(){ if(done)return; done=true; cleanup(); reject(new Error('Timeout')); }, 30000);
+    window[cb] = function(data){ if(done)return; done=true; cleanup(); if(data&&data.error) reject(new Error(data.error)); else resolve(data); };
+    function cleanup(){ clearTimeout(timer); setTimeout(function(){ try{delete window[cb];}catch(e){} },2000); var el=document.getElementById(cb); if(el) setTimeout(function(){try{el.remove();}catch(e){}},2000); }
+    var s = document.createElement('script');
+    s.id = cb; s.src = url;
+    s.onerror = function(){ if(done)return; done=true; cleanup(); reject(new Error('Network error')); };
+    document.head.appendChild(s);
+  });
+}
+
+// ── UNIQUE CODE ──
+function genCode(){
+  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var code = 'CL';
+  for(var i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
+  return code;
+}
+
+// ── SUBMIT FEEDBACK ──
+var submittedData = {};
+async function submitFeedback(){
+  var name    = document.getElementById('fb-name').value.trim();
+  var email   = document.getElementById('fb-email').value.trim();
+  var rating  = document.querySelector('input[name="rating"]:checked');
+  var message = document.getElementById('fb-message').value.trim();
+  var errEl   = document.getElementById('fb-err');
+
+  if(!name||!email||!rating||!message){
+    errEl.textContent = 'Please fill in all fields and select a rating.';
+    errEl.style.display='block'; return;
+  }
+  if(!/^[^@]+@[^@]+\.[^@]+$/.test(email)){
+    errEl.textContent = 'Please enter a valid email address.';
+    errEl.style.display='block'; return;
+  }
+  errEl.style.display='none';
+
+  var btn = document.querySelector('.btn-submit');
+  btn.disabled=true; btn.textContent='Sending…';
+
+  submittedData = { name, email, rating: rating.value, message };
+
+  try {
+    await gasCall('saveFeedback', submittedData);
+  } catch(e) {
+    // Save locally even if backend fails — still allow spin
+    console.warn('Backend save failed:', e.message);
+  }
+
+  // Go to wheel
+  document.getElementById('screen-form').style.display='none';
+  document.getElementById('screen-wheel').style.display='block';
+}
+
+// ── SPIN WHEEL ──
+var hasSpun = false;
+function spinWheel(){
+  if(hasSpun) return;
+  hasSpun = true;
+  document.getElementById('spin-btn').disabled = true;
+
+  // Pick prize using weighted random
+  var prize = WHEEL_SEGMENTS[Math.floor(Math.random()*WHEEL_SEGMENTS.length)];
+  var prizeIdx = PRIZES.indexOf(prize);
+
+  // Calculate target angle: land pointer (top) on prize segment center
+  var targetSegAngle = prizeIdx * ARC + ARC/2;
+  var spins = 5 + Math.random()*3; // 5–8 full rotations
+  var totalRotation = spins * 2 * Math.PI + (2*Math.PI - targetSegAngle);
+  var startTime = null;
+  var duration = 4500;
+  var startAngle = currentAngle;
+
+  function easeOut(t){ return 1 - Math.pow(1-t, 4); }
+
+  function animate(ts){
+    if(!startTime) startTime = ts;
+    var elapsed = ts - startTime;
+    var progress = Math.min(elapsed/duration, 1);
+    var eased = easeOut(progress);
+    currentAngle = startAngle + totalRotation * eased;
+    drawWheel(currentAngle);
+    if(progress < 1){ requestAnimationFrame(animate); }
+    else { showGift(prize); }
+  }
+  requestAnimationFrame(animate);
+}
+
+// ── SHOW GIFT ──
+async function showGift(prize){
+  var code = genCode();
+  var giftData = {
+    name:        submittedData.name,
+    email:       submittedData.email,
+    prize:       prize.name,
+    code:        code,
+    date:        new Date().toISOString(),
+    redeemed:    false
+  };
+
+  // Save gift to backend — check for duplicate
+  var giftSaved = false;
+  try {
+    var gr = await gasCall('saveGift', giftData);
+    if (gr.ok) { giftSaved = true; }
+    else if (gr.duplicate) {
+      // Already has a gift — show that message instead
+      document.getElementById('screen-wheel').style.display='none';
+      document.getElementById('screen-gift').style.display='block';
+      document.getElementById('gift-name').textContent = 'Already Claimed';
+      document.getElementById('gift-desc').textContent = 'Our records show you have already received a gift from a previous visit. Please check your email for your original gift code, or show it to our staff.';
+      document.getElementById('gift-code').textContent = '—';
+      document.getElementById('gift-note').textContent = 'Thank you for your continued support! We look forward to seeing you again.';
+      return;
+    }
+  } catch(e){ console.warn('Gift save failed:', e.message); giftSaved = true; /* allow offline */ }
+
+  // Show gift screen
+  document.getElementById('screen-wheel').style.display='none';
+  document.getElementById('screen-gift').style.display='block';
+  document.getElementById('gift-name').textContent = prize.name;
+  document.getElementById('gift-desc').textContent = prize.desc;
+  document.getElementById('gift-code').textContent = code;
+
+  var notes = {
+    'Clickcard':        'Show this code to our staff at the counter to receive your physical ClickLounge card. Collect stamps on every visit for exclusive rewards!',
+    '₱100 Voucher':     'Present this code on your next booking to get ₱100 off. Valid for 3 months from today. Cannot be combined with other discounts.',
+    'Free Minis Print': 'Show this code to get a complimentary set of mini prints on your next session. Ask our staff at check-in!',
+    '₱200 Voucher':     'Present this code on your next booking to get ₱200 off. Valid for 3 months from today. Cannot be combined with other discounts.'
+  };
+  document.getElementById('gift-note').textContent = notes[prize.name] || '';
+
+  launchConfetti();
+}
+
+// ── CONFETTI ──
+function launchConfetti(){
+  var cc = document.getElementById('confetti-canvas');
+  cc.width = window.innerWidth; cc.height = window.innerHeight;
+  var cx = cc.getContext('2d');
+  var pieces = [];
+  var colors = ['#d79068','#51897d','#2f4f4f','#f5c518','#e8b08a','#ffffff'];
+  for(var i=0;i<120;i++){
+    pieces.push({
+      x:Math.random()*cc.width, y:-10-Math.random()*200,
+      w:6+Math.random()*8, h:4+Math.random()*6,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      angle:Math.random()*360, spin:2-Math.random()*4,
+      vx:-1+Math.random()*2, vy:2+Math.random()*4
+    });
+  }
+  var frames=0;
+  function tick(){
+    cx.clearRect(0,0,cc.width,cc.height);
+    pieces.forEach(function(p){
+      p.x+=p.vx; p.y+=p.vy; p.angle+=p.spin;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.angle*Math.PI/180);
+      cx.fillStyle=p.color; cx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cx.restore();
+    });
+    frames++;
+    if(frames<180) requestAnimationFrame(tick);
+    else cx.clearRect(0,0,cc.width,cc.height);
+  }
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
